@@ -1,0 +1,6 @@
+{
+  "name": "Riya",
+  "description": "Personal bilingual (Bangla & English) AI voice assistant for SBT Rana with privilege-tiered device controls, wake word architecture, vision pipeline, and privacy audit vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

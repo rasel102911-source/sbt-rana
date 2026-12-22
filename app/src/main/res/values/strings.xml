@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Riya</string>
+    <string name="riya_name_bn">রিয়া</string>
+    <string name="riya_owner_name">SBT Rana</string>
+    <string name="riya_owner_address_bn">রানা ভাই</string>
+
+    <!-- Wake & Voice Persona Strings -->
+    <string name="riya_wake_phrase">Hey Riya</string>
+    <string name="riya_wake_ack_bn">জি রানা ভাই, বলুন কী করতে হবে?</string>
+    <string name="riya_stop_confirmation_bn">ঠিক আছে রানা ভাই, আমি চুপ করছি।</string>
+    <string name="riya_paused_status">Paused • বিরতিতে</string>
+    <string name="riya_ready_status">Ready for Phase 2 • প্রস্তুত</string>
+    <string name="riya_kill_switch_label">Pause Riya</string>
+    <string name="riya_kill_switch_bn">রিয়া থামাও</string>
+
+    <!-- AI / Firebase Notice -->
+    <string name="ai_placeholder_notice">Cloud AI requires Firebase setup. Running in local blueprint mode with placeholder AI responses.</string>
+    <string name="ai_placeholder_notice_bn">ক্লাউড AI এর জন্য Firebase সেটআপ প্রয়োজন। এখন লোকাল প্লেসহোল্ডার মোডে চলছে।</string>
+
+    <!-- Accessibility & Device Admin Metadata -->
+    <string name="accessibility_service_label">Riya Screen Automation</string>
+    <string name="accessibility_service_description">Optional user-consented service enabling Riya to read screen context and perform UI clicks only when requested by Rana ভাই. Never runs silently without your command.</string>
+    <string name="device_admin_label">Riya Device Admin</string>
+    <string name="device_admin_description">Optional policy tier allowing Riya to lock the screen after confirmation. Device Owner requires manual ADB provisioning.</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="fgs_channel_name">Riya Voice Engine</string>
+    <string name="fgs_channel_description">Shows Riya listening state and provides one-tap Pause control.</string>
+    <string name="fgs_notification_title">Riya is standing by</string>
+    <string name="fgs_notification_body">Waiting for \"Hey Riya\" — tap Pause anytime.</string>
+    <string name="fgs_notification_paused_title">Riya is paused</string>
+    <string name="fgs_notification_paused_body">Microphone standby paused by Rana ভাই.</string>
+    <string name="fgs_notification_call_title">Paused for active call</string>
+    <string name="fgs_notification_call_body">Resumes automatically after the call ends.</string>
+    <string name="fgs_notification_battery_body">Low-battery duty cycle active to preserve power.</string>
+    <string name="fgs_action_pause">Pause</string>
+    <string name="fgs_action_resume">Resume</string>
+    <string name="fgs_action_stop">Stop</string>
+
+    <!-- Boot Reminder Notification -->
+    <string name="boot_notification_title">Riya is ready to resume</string>
+    <string name="boot_notification_body">Android requires a tap after reboot to restart microphone standby.</string>
+
+    <!-- Phase 5 UI & Onboarding Labels -->
+    <string name="phase_two_badge">READY</string>
+    <string name="phase_two_subtitle">Voice · Health · Encrypted Vault</string>
+    <string name="section_privilege_tiers">Privilege Tier Health</string>
+    <string name="section_subsystems">Core Subsystem Packages</string>
+    <string name="section_manifest_audit">Policy &amp; Safety Gates</string>
+    <string name="section_voice_engine">Voice Engine &amp; Telemetry</string>
+    <string name="onboarding_welcome_title">আসসালামু আলাইকুম, রানা ভাই</string>
+    <string name="onboarding_welcome_body">I am Riya (রিয়া), your personal bilingual AI assistant. Before starting background wake standby, let us walk through each permission transparently — no floating bubble, no silent bypasses.</string>
+    <string name="onboarding_mic_title">Microphone Access</string>
+    <string name="onboarding_mic_bn">\"Hey Riya\" শোনার জন্য মাইক্রোফোন অনুমতি প্রয়োজন।</string>
+    <string name="onboarding_mic_why">Used inside a visible foreground service to detect \"Hey Riya\" and capture your commands. Automatically pauses during phone calls.</string>
+    <string name="onboarding_notif_title">Standby Notifications</string>
+    <string name="onboarding_notif_bn">ব্যাকগ্রাউন্ড স্ট্যাটাস ও এক-ট্যাপ থামানোর বাটনের জন্য।</string>
+    <string name="onboarding_notif_why">Required on Android 13+ so you always see when Riya is active and can tap Pause/Stop instantly — plus reboot resume alerts.</string>
+    <string name="onboarding_cam_title">Camera (Optional)</string>
+    <string name="onboarding_cam_bn">ক্যামেরা দিয়ে আশেপাশে কী আছে তা জানতে (ঐচ্ছিক)।</string>
+    <string name="onboarding_cam_why">Optional for Phase 4 Vision Q&amp;A and OCR text reading. You can skip this and grant it anytime later.</string>
+    <string name="onboarding_tiers_title">Optional Elevation Tiers</string>
+    <string name="onboarding_tiers_bn">অতিরিক্ত কন্ট্রোল — আপনার সম্পূর্ণ সম্মতিতে।</string>
+    <string name="onboarding_tiers_why">Accessibility enables screen reading on command, Device Admin allows screen lock, and Battery Exemption improves wake reliability. Device Owner always requires manual ADB provisioning.</string>
+    <string name="onboarding_finish_title">All Set, রানা ভাই!</string>
+    <string name="onboarding_finish_body">Tap Start Riya Standby below to launch the foreground wake-word skeleton from this active screen. You can pause or stop Riya anytime.</string>
+</resources>

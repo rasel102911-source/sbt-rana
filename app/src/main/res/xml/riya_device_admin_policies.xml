@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Minimal Device Admin policies for Riya Tier 3.
+    Note: force-lock enables safe screen locking after user consent.
+    Device Owner privileges CANNOT be self-granted by a normal APK and
+    require manual ADB / enterprise provisioning.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

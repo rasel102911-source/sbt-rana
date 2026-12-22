@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.preferredAddress is string && data.preferredAddress.size() >= 1 && data.preferredAddress.size() <= 40 &&
+             data.voicePitch is number && data.voicePitch >= 0.85 && data.voicePitch <= 1.45 &&
+             data.speechRate is number && data.speechRate >= 0.70 && data.speechRate <= 1.25 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudMemory(data) {
+      return data.role is string && data.role in ['user', 'riya'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudRoutine(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.scheduleHour is int && data.scheduleHour >= 0 && data.scheduleHour <= 23 &&
+             data.scheduleMinute is int && data.scheduleMinute >= 0 && data.scheduleMinute <= 59 &&
+             data.enabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Private User Profile & Persona Preferences ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['displayName', 'preferredAddress', 'voicePitch', 'speechRate', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['displayName', 'preferredAddress', 'voicePitch', 'speechRate', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredAddress', 'voicePitch', 'speechRate', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- Cloud-Synced Conversation Memories ---
+      match /memories/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(memoryId) &&
+                         incoming().keys().hasAll(['role', 'content', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['role', 'content', 'createdAt', 'updatedAt']) &&
+                         isValidCloudMemory(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(memoryId) &&
+                         isValidCloudMemory(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().role == existing().role &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+
+      // --- Cloud-Synced Daily Routines ---
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(routineId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         incoming().keys().hasAll(['title', 'scheduleHour', 'scheduleMinute', 'enabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'scheduleHour', 'scheduleMinute', 'enabled', 'createdAt', 'updatedAt']) &&
+                         isValidCloudRoutine(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         isValidCloudRoutine(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'scheduleHour', 'scheduleMinute', 'enabled', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(routineId);
+      }
+    }
+  }
+}

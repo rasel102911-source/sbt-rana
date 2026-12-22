@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and Riya voice persona preferences.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "User display name (1-80 chars)."
+        },
+        "preferredAddress": {
+          "type": "string",
+          "description": "How Riya addresses the user (e.g., রানা ভাই)."
+        },
+        "voicePitch": {
+          "type": "number",
+          "description": "Female TTS voice pitch multiplier (0.85 to 1.45)."
+        },
+        "speechRate": {
+          "type": "number",
+          "description": "TTS speaking rate multiplier (0.70 to 1.25)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["displayName", "preferredAddress", "voicePitch", "speechRate", "createdAt", "updatedAt"]
+    },
+    "CloudMemory": {
+      "title": "CloudMemory",
+      "description": "Synced conversation memory entry between the user and Riya.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "riya"],
+          "description": "Speaker role for this memory item."
+        },
+        "content": {
+          "type": "string",
+          "description": "Conversation text content (1-2000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["role", "content", "createdAt", "updatedAt"]
+    },
+    "CloudRoutine": {
+      "title": "CloudRoutine",
+      "description": "Synced daily routine or reminder configuration for Riya.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short routine title (1-100 chars)."
+        },
+        "scheduleHour": {
+          "type": "integer",
+          "description": "Hour of day in 24-hour format (0-23)."
+        },
+        "scheduleMinute": {
+          "type": "integer",
+          "description": "Minute of hour (0-59)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this routine is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["title", "scheduleHour", "scheduleMinute", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and voice preferences owned strictly by userId."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/CloudMemory" },
+      "description": "Synced conversation memories owned strictly by userId."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/CloudRoutine" },
+      "description": "Synced daily routines owned strictly by userId."
+    }
+  }
+}
