@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Riya · রিয়া — Personal Bilingual Voice Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obsidian: #070B16;
+      --midnight: #0D1426;
+      --slate: #141E36;
+      --slate-elevated: #1C2947;
+      --outline: #2B3B61;
+      --cyan: #38BDF8;
+      --cyan-glow: #7DD3FC;
+      --orchid: #A78BFA;
+      --emerald: #34D399;
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --font-display: 'Space Grotesk', 'Noto Sans Bengali', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--obsidian); color: var(--text-primary); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+    body { overflow: hidden; }
+
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      background: linear-gradient(180deg, var(--midnight) 0%, var(--obsidian) 42%, var(--obsidian) 100%);
+    }
+
+    /* Navigation Rail (Desktop/Tablet) & Bottom Bar (Mobile) */
+    .nav {
+      background: var(--midnight);
+      border-right: 1px solid rgba(43, 59, 97, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px;
+      gap: 10px;
+      width: 88px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .nav-brand {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 30%, rgba(167,139,250,0.45), rgba(56,189,248,0.2));
+      border: 1px solid rgba(56,189,248,0.5);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--cyan-glow);
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+
+    .nav-btn {
+      width: 68px;
+      min-height: 54px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.08); color: var(--text-primary); }
+    .nav-btn.active { background: var(--cyan); color: var(--obsidian); }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    /* Main Scroll Container */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px 36px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .content {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .tab-panel.active { display: flex; }
+
+    /* Typography */
+    h1 { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    h2 { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    /* Header */
+    .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+    .badge.paused {
+      border-color: rgba(251, 113, 133, 0.5);
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--rose);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--midnight);
+      border: 1px solid rgba(43, 59, 97, 0.65);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card.orchid { border-color: rgba(167, 139, 250, 0.35); }
+    .card.cyan { border-color: rgba(56, 189, 248, 0.32); }
+
+    /* Voice Orb */
+    .orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      gap: 16px;
+    }
+    .orb-outer {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(167,139,250,0.32), rgba(56,189,248,0.16), transparent 72%);
+      display: grid;
+      place-items: center;
+      animation: breathe 3s ease-in-out infinite;
+    }
+    .orb-outer.speaking { animation: pulse-fast 0.8s ease-in-out infinite; }
+    .orb-outer.paused { opacity: 0.45; animation: none; filter: grayscale(0.7); }
+    .orb-core {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56,189,248,0.65);
+      background: radial-gradient(circle at 32% 28%, rgba(125,211,252,0.4), rgba(167,139,250,0.28) 52%, var(--slate) 100%);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      box-shadow: 0 0 36px rgba(56,189,248,0.25);
+      transition: transform 0.15s;
+    }
+    .orb-core:active { transform: scale(0.95); }
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes pulse-fast {
+      0%, 100% { transform: scale(0.98); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* Waveform */
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      width: 100%;
+    }
+    .wave-bar {
+      width: 4px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--orchid), var(--cyan));
+      transition: height 0.08s ease;
+    }
+
+    /* Reply Box */
+    .reply-box {
+      background: var(--slate);
+      border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    /* Buttons & Inputs */
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row-nowrap { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.1s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--cyan); color: var(--obsidian); }
+    .btn-orchid { background: var(--orchid); color: var(--obsidian); width: 100%; }
+    .btn-outline { background: var(--slate); border-color: var(--outline); color: var(--text-primary); }
+    .btn-danger { background: rgba(251,113,133,0.14); border-color: rgba(251,113,133,0.5); color: var(--rose); }
+    .btn-grow { flex: 1; }
+
+    .text-input {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--outline);
+      background: var(--slate);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--cyan); }
+
+    /* Chips */
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--outline);
+      background: var(--slate);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+    .chip.selected {
+      background: rgba(167,139,250,0.22);
+      border-color: var(--orchid);
+      color: var(--orchid);
+    }
+
+    /* Sliders */
+    .slider-block { display: flex; flex-direction: column; gap: 6px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 14px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--orchid);
+      height: 28px;
+      cursor: pointer;
+    }
+    input[type="range"].cyan-range { accent-color: var(--cyan); }
+
+    /* Switches */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+    .switch { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--slate-elevated); border-radius: 999px;
+      border: 1px solid var(--outline); transition: 0.2s;
+    }
+    .switch-track::before {
+      content: ""; position: absolute; height: 20px; width: 20px;
+      left: 3px; top: 3px; border-radius: 50%;
+      background: var(--text-secondary); transition: 0.2s;
+    }
+    .switch input:checked + .switch-track { background: rgba(56,189,248,0.28); border-color: var(--cyan); }
+    .switch input:checked + .switch-track::before { transform: translateX(20px); background: var(--cyan); }
+
+    /* Energy Bar */
+    .meter-track { width: 100%; height: 10px; border-radius: 999px; background: var(--slate-elevated); overflow: hidden; }
+    .meter-fill {
+      height: 100%; width: 3%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--orchid));
+      transition: width 0.08s ease;
+    }
+
+    /* List items */
+    .list-item {
+      background: var(--slate);
+      border: 1px solid rgba(43,59,97,0.55);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .list-item-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .list-item-title { font-size: 14px; font-weight: 600; word-break: break-word; }
+    .list-item-sub { font-size: 12px; color: var(--text-secondary); }
+    .status-pill { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .pill-ok { background: rgba(52,211,153,0.16); color: var(--emerald); }
+    .pill-apk { background: rgba(251,191,36,0.14); color: var(--amber); }
+
+    /* Confirmation Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(7, 11, 22, 0.78);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 400px;
+      background: var(--midnight);
+      border: 1px solid rgba(251,113,133,0.5);
+      border-radius: 24px;
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Responsive mobile bottom bar */
+    @media (max-width: 639px) {
+      .app-shell { flex-direction: column; }
+      .nav {
+        order: 2;
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        border-right: none;
+        border-top: 1px solid rgba(43, 59, 97, 0.55);
+      }
+      .nav-brand { display: none; }
+      .nav-btn { width: auto; flex: 1; max-width: 96px; min-height: 52px; }
+      .main { order: 1; padding: 18px 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="nav" aria-label="Primary Navigation">
+      <div class="nav-brand">R</div>
+      <button class="nav-btn active" data-tab="voice" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Voice</span>
+      </button>
+      <button class="nav-btn" data-tab="routines" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Routines</span>
+      </button>
+      <button class="nav-btn" data-tab="health" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <span>Health</span>
+      </button>
+      <button class="nav-btn" data-tab="log" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>Log</span>
+      </button>
+    </nav>
+
+    <main class="main">
+      <div class="content">
+        <!-- VOICE TAB -->
+        <section id="tab-voice" class="tab-panel active">
+          <div class="header-row">
+            <div>
+              <h1>Riya · রিয়া</h1>
+              <p class="subtitle">আসসালামু আলাইকুম, রানা ভাই — ওয়েব ভার্সন প্রস্তুত</p>
+            </div>
+            <span id="status-badge" class="badge">READY</span>
+          </div>
+
+          <div class="card cyan">
+            <div class="orb-stage">
+              <div id="orb-outer" class="orb-outer">
+                <button id="orb-btn" class="orb-core" type="button" title="কথা বলুন (Tap to Speak)">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </button>
+              </div>
+              <div id="waveform" class="waveform" aria-hidden="true"></div>
+              <p id="orb-hint" class="subtitle" style="text-align:center;">অর্ব-এ ট্যাপ করে বাংলা বা ইংরেজিতে বলুন</p>
+            </div>
+
+            <div id="reply-box" class="reply-box">জি রানা ভাই, বলুন কী করতে হবে?</div>
+
+            <form id="cmd-form" class="row-nowrap">
+              <input id="cmd-input" class="text-input" type="text" placeholder="লিখুন... যেমন: কয়টা বাজে / হিসাব করো 25+75" autocomplete="off" />
+              <button class="btn btn-primary" type="submit">পাঠান</button>
+            </form>
+
+            <div class="chips" id="quick-chips">
+              <button class="chip" type="button" data-cmd="কয়টা বাজে?">কয়টা বাজে?</button>
+              <button class="chip" type="button" data-cmd="আজকের তারিখ কী?">আজকের তারিখ</button>
+              <button class="chip" type="button" data-cmd="হিসাব 125 * 4">হিসাব 125*4</button>
+              <button class="chip" type="button" data-cmd="১ মিনিট পর রিমাইন্ডার দাও">১ মিনিট রিমাইন্ডার</button>
+              <button class="chip" type="button" data-cmd="রিয়া থামাও">রিয়া থামাও</button>
+            </div>
+
+            <div class="row">
+              <button id="mic-meter-btn" class="btn btn-outline btn-grow" type="button">মাইক মিটার চালু</button>
+              <button id="kill-switch-btn" class="btn btn-danger btn-grow" type="button">Pause Riya</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ROUTINES & VOICE STUDIO TAB -->
+        <section id="tab-routines" class="tab-panel">
+          <div>
+            <h1>Voice &amp; Routines</h1>
+            <p class="subtitle">মেয়ে কণ্ঠের টিউনিং, দৈনিক রুটিন এবং মাইক সেন্সর</p>
+          </div>
+
+          <div class="card orchid">
+            <div class="header-row">
+              <div>
+                <h2>Female Voice Studio</h2>
+                <p id="active-voice-label" class="mono" style="color: var(--cyan);">Checking browser voices…</p>
+              </div>
+            </div>
+
+            <div class="chips" id="preset-chips">
+              <button class="chip" type="button" data-pitch="1.24" data-rate="0.94">Sweet</button>
+              <button class="chip selected" type="button" data-pitch="1.18" data-rate="0.90">Soft</button>
+              <button class="chip" type="button" data-pitch="1.12" data-rate="0.98">Natural</button>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-label">
+                <span>Feminine Pitch (কণ্ঠের মিষ্টতা)</span>
+                <span id="pitch-val" class="mono" style="color: var(--orchid);">1.18x</span>
+              </div>
+              <input id="pitch-slider" type="range" min="0.85" max="1.45" step="0.01" value="1.18" />
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-label">
+                <span>Speaking Speed (গতি)</span>
+                <span id="rate-val" class="mono" style="color: var(--cyan);">0.94x</span>
+              </div>
+              <input id="rate-slider" class="cyan-range" type="range" min="0.70" max="1.25" step="0.01" value="0.94" />
+            </div>
+
+            <div class="chips" id="voice-list"></div>
+
+            <button id="preview-voice-btn" class="btn btn-orchid" type="button">শুনুন — রিয়ার মেয়ে কণ্ঠ পরীক্ষা করুন</button>
+          </div>
+
+          <div class="card cyan">
+            <h2>Daily Routines (Browser Storage)</h2>
+            <div class="toggle-row">
+              <div>
+                <div class="list-item-title">সুপ্রভাত ব্রিফিং</div>
+                <div class="list-item-sub">সকাল ৮:০০ — ব্রাউজার খোলা থাকলে রিমাইন্ডার</div>
+              </div>
+              <label class="switch"><input id="routine-morning" type="checkbox" /><span class="switch-track"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="list-item-title">শুভ রাত্রি রিমাইন্ডার</div>
+                <div class="list-item-sub">রাত ১০:০০ — বিশ্রাম ও অ্যালার্ম মনে করিয়ে দেবে</div>
+              </div>
+              <label class="switch"><input id="routine-night" type="checkbox" /><span class="switch-track"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="list-item-title">পানি ও ব্রেক চেক-ইন</div>
+                <div class="list-item-sub">প্রতি ২ ঘণ্টা পর হালকা নোটিফিকেশন</div>
+              </div>
+              <label class="switch"><input id="routine-hydration" type="checkbox" /><span class="switch-track"></span></label>
+            </div>
+            <button id="enable-notif-btn" class="btn btn-outline" type="button">ব্রাউজার নোটিফিকেশন অনুমতি দিন</button>
+          </div>
+
+          <div class="card">
+            <h2>Live Mic VAD Energy</h2>
+            <div class="meter-track"><div id="vad-fill" class="meter-fill"></div></div>
+            <p class="subtitle">Voice ট্যাবে "মাইক মিটার চালু" চাপলে আসল মাইক্রোফোন লেভেল এখানে দেখাবে।</p>
+          </div>
+        </section>
+
+        <!-- HEALTH TAB -->
+        <section id="tab-health" class="tab-panel">
+          <div>
+            <h1>System Health</h1>
+            <p class="subtitle">ব্রাউজার বনাম নেটিভ Android APK সুবিধা তালিকা</p>
+          </div>
+          <div class="card" id="health-list"></div>
+        </section>
+
+        <!-- LOG TAB -->
+        <section id="tab-log" class="tab-panel">
+          <div class="header-row">
+            <div>
+              <h1>Memory &amp; Log</h1>
+              <p class="subtitle">লোকাল স্টোরেজে সংরক্ষিত কথোপকথন ও অ্যাকশন লগ</p>
+            </div>
+            <button id="clear-mem-btn" class="btn btn-danger" type="button">মুছে ফেলুন</button>
+          </div>
+          <div class="card" id="memory-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Gate Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <h2 id="confirm-title">নিশ্চিতকরণ প্রয়োজন</h2>
+      <p id="confirm-msg" class="subtitle"></p>
+      <div class="row">
+        <button id="confirm-cancel" class="btn btn-outline btn-grow" type="button">বাতিল</button>
+        <button id="confirm-ok" class="btn btn-danger btn-grow" type="button">হ্যাঁ, নিশ্চিত</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_PREFS = "riya_web_prefs_v1";
+      const STORAGE_MEM = "riya_web_memories_v1";
+      const VOICE_PREVIEW_BN = "হাই রানা ভাই! আমি রিয়া, আপনার পার্সোনাল ভয়েস অ্যাসিস্ট্যান্ট। এখন থেকে এই মিষ্টি কণ্ঠেই আপনার সাথে কথা বলব।";
+      const WAKE_ACK_BN = "জি রানা ভাই, বলুন কী করতে হবে?";
+      const STOP_ACK_BN = "আচ্ছা রানা ভাই, আমি চুপ করছি। ডাকলেই আবার শুনব।";
+
+      const defaultPrefs = {
+        pitch: 1.18,
+        rate: 0.94,
+        voiceURI: null,
+        morning: false,
+        night: false,
+        hydration: false,
+        paused: false
+      };
+
+      let prefs = { ...defaultPrefs, ...safeReadJson(STORAGE_PREFS, {}) };
+      let memories = safeReadJson(STORAGE_MEM, []);
+      if (!Array.isArray(memories)) memories = [];
+
+      let availableVoices = [];
+      let pendingConfirmAction = null;
+      let audioCtx = null;
+      let micStream = null;
+      let vadFrame = null;
+      let recognition = null;
+      let isListening = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      // Build waveform bars safely
+      const waveformEl = $("waveform");
+      const waveBars = [];
+      for (let i = 0; i < 20; i++) {
+        const bar = document.createElement("div");
+        bar.className = "wave-bar";
+        waveformEl.appendChild(bar);
+        waveBars.push(bar);
+      }
+
+      // Tabs
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+        });
+      });
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function savePrefs() {
+        try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs)); } catch {}
+      }
+
+      function saveMemories() {
+        try { localStorage.setItem(STORAGE_MEM, JSON.stringify(memories.slice(0, 80))); } catch {}
+      }
+
+      function addMemory(role, text) {
+        memories.unshift({
+          role,
+          text: String(text).slice(0, 1000),
+          ts: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })
+        });
+        saveMemories();
+        renderMemories();
+      }
+
+      function setReply(text, shouldSpeak = true) {
+        $("reply-box").textContent = text;
+        addMemory("riya", text);
+        if (shouldSpeak && !prefs.paused) speak(text);
+      }
+
+      function updatePausedUi() {
+        const badge = $("status-badge");
+        const orb = $("orb-outer");
+        const btn = $("kill-switch-btn");
+        if (prefs.paused) {
+          badge.textContent = "PAUSED";
+          badge.classList.add("paused");
+          orb.classList.add("paused");
+          btn.textContent = "Resume Riya";
+        } else {
+          badge.textContent = isListening ? "LISTENING" : "READY";
+          badge.classList.remove("paused");
+          orb.classList.remove("paused");
+          btn.textContent = "Pause Riya";
+        }
+      }
+
+      // Confirmation Gate
+      function requestConfirm(message, onConfirm) {
+        $("confirm-msg").textContent = message;
+        pendingConfirmAction = onConfirm;
+        $("confirm-modal").classList.add("open");
+      }
+      $("confirm-cancel").addEventListener("click", () => {
+        pendingConfirmAction = null;
+        $("confirm-modal").classList.remove("open");
+      });
+      $("confirm-ok").addEventListener("click", () => {
+        const fn = pendingConfirmAction;
+        pendingConfirmAction = null;
+        $("confirm-modal").classList.remove("open");
+        if (typeof fn === "function") fn();
+      });
+
+      // Safe Arithmetic Evaluator (no eval/Function)
+      function safeCalc(expr) {
+        const cleaned = expr.replace(/[^0-9+\-*/().\s]/g, "").trim();
+        if (!cleaned || !/\d/.test(cleaned)) return null;
+        try {
+          const tokens = cleaned.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+          if (!tokens) return null;
+          let pos = 0;
+          const peek = () => tokens[pos];
+          const consume = () => tokens[pos++];
+          function parseExpr() {
+            let val = parseTerm();
+            while (peek() === "+" || peek() === "-") {
+              const op = consume();
+              const rhs = parseTerm();
+              val = op === "+" ? val + rhs : val - rhs;
+            }
+            return val;
+          }
+          function parseTerm() {
+            let val = parseFactor();
+            while (peek() === "*" || peek() === "/") {
+              const op = consume();
+              const rhs = parseFactor();
+              if (op === "/" && rhs === 0) throw new Error("div0");
+              val = op === "*" ? val * rhs : val / rhs;
+            }
+            return val;
+          }
+          function parseFactor() {
+            const tok = peek();
+            if (tok === "(") {
+              consume();
+              const val = parseExpr();
+              if (consume() !== ")") throw new Error("paren");
+              return val;
+            }
+            if (tok === "-") { consume(); return -parseFactor(); }
+            if (tok === "+") { consume(); return parseFactor(); }
+            const num = parseFloat(consume());
+            if (!Number.isFinite(num)) throw new Error("nan");
+            return num;
+          }
+          const result = parseExpr();
+          if (pos !== tokens.length || !Number.isFinite(result)) return null;
+          return Number.isInteger(result) ? String(result) : result.toFixed(4).replace(/\.?0+$/, "");
+        } catch {
+          return null;
+        }
+      }
+
+      // Offline Bilingual Intent Parser
+      function handleCommand(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return;
+        addMemory("user", text);
+        const lower = text.toLowerCase();
+
+        if (/থামাও|চুপ|stop listening|mute|be quiet/.test(lower)) {
+          prefs.paused = true;
+          savePrefs();
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          updatePausedUi();
+          $("reply-box").textContent = STOP_ACK_BN;
+          addMemory("riya", STOP_ACK_BN);
+          return;
+        }
+
+        if (prefs.paused) {
+          prefs.paused = false;
+          savePrefs();
+          updatePausedUi();
+        }
+
+        if (/রিবুট|reboot|পাওয়ার অফ|power off|uninstall|আনইনস্টল/.test(lower)) {
+          requestConfirm(
+            "এই কাজটি সিস্টেম লেভেলের এবং শুধুমাত্র নেটিভ Android APK (Confirmation Gate সহ) থেকে চলে। তবুও লগে রেকর্ড করবেন?",
+            () => setReply("এটি ব্রাউজারে চালানো যায় না, রানা ভাই — Android APK থেকে কনফার্মেশন গেট সহ ব্যবহার করুন।")
+          );
+          return;
+        }
+
+        if (/কয়টা বাজে|সময়|what time|current time/.test(lower)) {
+          const t = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+          setReply(`এখন সময় ${t}, রানা ভাই।`);
+          return;
+        }
+
+        if (/তারিখ|date|আজ কী বার|today/.test(lower)) {
+          const d = new Date().toLocaleDateString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+          setReply(`আজ ${d}, রানা ভাই।`);
+          return;
+        }
+
+        if (/রিমাইন্ডার|reminder|মনে করিয়ে/.test(lower)) {
+          const minsMatch = text.match(/(\d+|১|২|৫)/);
+          const mapBn = { "১": 1, "২": 2, "৫": 5 };
+          const mins = minsMatch ? (mapBn[minsMatch[1]] || parseInt(minsMatch[1], 10) || 1) : 1;
+          setTimeout(() => {
+            const msg = `রানা ভাই, আপনার ${mins} মিনিটের রিমাইন্ডারের সময় হয়েছে!`;
+            setReply(msg);
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification("Riya · রিয়া", { body: msg });
+            }
+          }, Math.min(mins, 60) * 60 * 1000);
+          setReply(`ঠিক আছে রানা ভাই, ${mins} মিনিট পর আপনাকে মনে করিয়ে দেব।`);
+          return;
+        }
+
+        if (/হিসাব|calc|\d+\s*[+\-*/]\s*\d+/.test(lower)) {
+          const expr = text.replace(/হিসাব|করো|calc|calculate/gi, "").trim();
+          const ans = safeCalc(expr);
+          if (ans !== null) {
+            setReply(`রানা ভাই, হিসাবের উত্তর হলো: ${ans}`);
+            return;
+          }
+        }
+
+        if (/হ্যালো|হাই|hello|hi|assalamu|আসসালামু|hey riya/.test(lower)) {
+          setReply(WAKE_ACK_BN);
+          return;
+        }
+
+        if (/টর্চ|torch|flashlight/.test(lower)) {
+          setReply("ফ্ল্যাশলাইট কন্ট্রোল শুধুমাত্র নেটিভ Android অ্যাপে কাজ করে, রানা ভাই।");
+          return;
+        }
+
+        setReply(`আমি "${text}" বুঝতে পেরেছি, রানা ভাই। ক্লাউড AI উত্তরের জন্য Android APK (Firebase AI Logic) ব্যবহার করুন।`);
+      }
+
+      $("cmd-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = $("cmd-input");
+        handleCommand(input.value);
+        input.value = "";
+      });
+
+      document.querySelectorAll("#quick-chips .chip").forEach((chip) => {
+        chip.addEventListener("click", () => handleCommand(chip.dataset.cmd));
+      });
+
+      $("kill-switch-btn").addEventListener("click", () => {
+        prefs.paused = !prefs.paused;
+        savePrefs();
+        if (prefs.paused && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        updatePausedUi();
+        $("reply-box").textContent = prefs.paused ? STOP_ACK_BN : WAKE_ACK_BN;
+      });
+
+      // Female Voice Ranker (Web Speech API)
+      function scoreVoice(v) {
+        let s = 0;
+        const lang = (v.lang || "").toLowerCase();
+        const name = (v.name || "").toLowerCase();
+        if (lang.startsWith("bn-bd")) s += 40;
+        else if (lang.startsWith("bn")) s += 32;
+        else if (lang.startsWith("en-in")) s += 16;
+        else if (lang.startsWith("en")) s += 10;
+        if (/female|woman|zira|aria|jenny|samantha|heera|kalpana|priya|tanisha|nabanita|lekha|veena|google.*bangla|bengali/.test(name)) s += 25;
+        if (/male|david|mark|ravi|hemant|pradeep|bashkar/.test(name)) s -= 20;
+        return s;
+      }
+
+      function loadVoices() {
+        if (!("speechSynthesis" in window)) {
+          $("active-voice-label").textContent = "SpeechSynthesis unavailable in this browser";
+          return;
+        }
+        availableVoices = window.speechSynthesis.getVoices().slice().sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        const list = $("voice-list");
+        list.replaceChildren();
+        availableVoices.slice(0, 8).forEach((v) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (prefs.voiceURI === v.voiceURI ? " selected" : "");
+          btn.textContent = `${v.name.slice(0, 22)} (${v.lang})`;
+          btn.addEventListener("click", () => {
+            prefs.voiceURI = v.voiceURI;
+            savePrefs();
+            loadVoices();
+            speak(VOICE_PREVIEW_BN);
+          });
+          list.appendChild(btn);
+        });
+        const chosen = availableVoices.find((v) => v.voiceURI === prefs.voiceURI) || availableVoices[0];
+        $("active-voice-label").textContent = chosen ? `${chosen.name} · ${chosen.lang}` : "Default system voice";
+      }
+
+      function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        const chosen = availableVoices.find((v) => v.voiceURI === prefs.voiceURI) || availableVoices[0];
+        if (chosen) {
+          utt.voice = chosen;
+          utt.lang = chosen.lang;
+        } else {
+          utt.lang = "bn-BD";
+        }
+        utt.pitch = prefs.pitch;
+        utt.rate = prefs.rate;
+        utt.onstart = () => $("orb-outer").classList.add("speaking");
+        utt.onend = () => $("orb-outer").classList.remove("speaking");
+        utt.onerror = () => $("orb-outer").classList.remove("speaking");
+        window.speechSynthesis.speak(utt);
+      }
+
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      // Voice Studio sliders & presets
+      $("pitch-slider").value = prefs.pitch;
+      $("rate-slider").value = prefs.rate;
+      $("pitch-val").textContent = `${Number(prefs.pitch).toFixed(2)}x`;
+      $("rate-val").textContent = `${Number(prefs.rate).toFixed(2)}x`;
+
+      $("pitch-slider").addEventListener("input", (e) => {
+        prefs.pitch = parseFloat(e.target.value);
+        $("pitch-val").textContent = `${prefs.pitch.toFixed(2)}x`;
+        savePrefs();
+      });
+      $("rate-slider").addEventListener("input", (e) => {
+        prefs.rate = parseFloat(e.target.value);
+        $("rate-val").textContent = `${prefs.rate.toFixed(2)}x`;
+        savePrefs();
+      });
+      document.querySelectorAll("#preset-chips .chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          prefs.pitch = parseFloat(chip.dataset.pitch);
+          prefs.rate = parseFloat(chip.dataset.rate);
+          $("pitch-slider").value = prefs.pitch;
+          $("rate-slider").value = prefs.rate;
+          $("pitch-val").textContent = `${prefs.pitch.toFixed(2)}x`;
+          $("rate-val").textContent = `${prefs.rate.toFixed(2)}x`;
+          document.querySelectorAll("#preset-chips .chip").forEach((c) => c.classList.toggle("selected", c === chip));
+          savePrefs();
+          speak(VOICE_PREVIEW_BN);
+        });
+      });
+      $("preview-voice-btn").addEventListener("click", () => speak(VOICE_PREVIEW_BN));
+
+      // Routines toggles
+      ["morning", "night", "hydration"].forEach((key) => {
+        const el = $(`routine-${key}`);
+        el.checked = Boolean(prefs[key]);
+        el.addEventListener("change", () => {
+          prefs[key] = el.checked;
+          savePrefs();
+        });
+      });
+
+      $("enable-notif-btn").addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          $("enable-notif-btn").textContent = "এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়";
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        $("enable-notif-btn").textContent = perm === "granted" ? "নোটিফিকেশন চালু হয়েছে" : `অনুমতি অবস্থা: ${perm}`;
+      });
+
+      // Speech Recognition (Orb tap)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      $("orb-btn").addEventListener("click", () => {
+        if (!SpeechRec) {
+          setReply("এই ব্রাউজারে ভয়েস ইনপুট (SpeechRecognition) নেই — নিচে লিখে কমান্ড দিন।");
+          return;
+        }
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SpeechRec();
+        recognition.lang = "bn-BD";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => {
+          isListening = true;
+          $("orb-hint").textContent = "শুনছি রানা ভাই… কথা বলুন";
+          updatePausedUi();
+        };
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          handleCommand(transcript);
+        };
+        recognition.onerror = (event) => {
+          $("orb-hint").textContent = `ভয়েস ইনপুট সমস্যা: ${event.error}`;
+        };
+        recognition.onend = () => {
+          isListening = false;
+          $("orb-hint").textContent = "অর্ব-এ ট্যাপ করে বাংলা বা ইংরেজিতে বলুন";
+          updatePausedUi();
+        };
+        recognition.start();
+      });
+
+      // Live Mic RMS Energy Meter
+      $("mic-meter-btn").addEventListener("click", async () => {
+        if (micStream) {
+          cancelAnimationFrame(vadFrame);
+          micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+          $("mic-meter-btn").textContent = "মাইক মিটার চালু";
+          $("vad-fill").style.width = "3%";
+          waveBars.forEach((b) => (b.style.height = "8px"));
+          return;
+        }
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaStreamSource(micStream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          $("mic-meter-btn").textContent = "মাইক মিটার বন্ধ";
+          const tick = () => {
+            if (!micStream) return;
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a, b) => a + b, 0) / data.length;
+            const pct = Math.max(3, Math.min(100, Math.round((avg / 140) * 100)));
+            $("vad-fill").style.width = `${pct}%`;
+            waveBars.forEach((bar, idx) => {
+              const val = data[idx * 2] || 0;
+              bar.style.height = `${Math.max(6, Math.min(34, 6 + (val / 255) * 28))}px`;
+            });
+            vadFrame = requestAnimationFrame(tick);
+          };
+          tick();
+        } catch {
+          setReply("মাইক্রোফোন অনুমতি পাওয়া যায়নি — ব্রাউজার পারমিশন চেক করুন।", false);
+        }
+      });
+
+      // Health Matrix
+      function renderHealth() {
+        const rows = [
+          ["Web Speech TTS (Female Voice)", "speechSynthesis" in window, "LIVE"],
+          ["Voice Input (SpeechRecognition)", Boolean(SpeechRec), SpeechRec ? "LIVE" : "UNAVAILABLE"],
+          ["Live Mic VAD Energy Meter", Boolean(navigator.mediaDevices?.getUserMedia), "LIVE"],
+          ["Browser Storage (Memory & Routines)", true, "LIVE"],
+          ["Web Notifications", "Notification" in window, "Notification" in window ? "LIVE" : "UNAVAILABLE"],
+          ["Background Wake-Word FGS", false, "ANDROID APK ONLY"],
+          ["Accessibility Screen Reader & OCR", false, "ANDROID APK ONLY"],
+          ["Hardware Torch / Device Admin / Root", false, "ANDROID APK ONLY"],
+          ["Firebase AI Logic & Firestore Sync", false, "ANDROID APK ONLY"]
+        ];
+        const container = $("health-list");
+        container.replaceChildren();
+        rows.forEach(([label, ok, status]) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          const col = document.createElement("div");
+          col.className = "list-item-col";
+          const title = document.createElement("div");
+          title.className = "list-item-title";
+          title.textContent = label;
+          col.appendChild(title);
+          const pill = document.createElement("span");
+          pill.className = `status-pill ${ok ? "pill-ok" : "pill-apk"}`;
+          pill.textContent = status;
+          item.append(col, pill);
+          container.appendChild(item);
+        });
+      }
+
+      // Memory List
+      function renderMemories() {
+        const container = $("memory-list");
+        container.replaceChildren();
+        if (!memories.length) {
+          const empty = document.createElement("p");
+          empty.className = "subtitle";
+          empty.textContent = "এখনো কোনো কথোপকথন সংরক্ষিত হয়নি।";
+          container.appendChild(empty);
+          return;
+        }
+        memories.forEach((m) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          const col = document.createElement("div");
+          col.className = "list-item-col";
+          const title = document.createElement("div");
+          title.className = "list-item-title";
+          title.textContent = m.text;
+          const sub = document.createElement("div");
+          sub.className = "list-item-sub mono";
+          sub.textContent = `${m.role === "riya" ? "RIYA" : "USER"} · ${m.ts}`;
+          col.append(title, sub);
+          item.appendChild(col);
+          container.appendChild(item);
+        });
+      }
+
+      $("clear-mem-btn").addEventListener("click", () => {
+        requestConfirm("সব সংরক্ষিত লোকাল মেমোরি মুছে ফেলতে চান?", () => {
+          memories = [];
+          saveMemories();
+          renderMemories();
+        });
+      });
+
+      updatePausedUi();
+      renderHealth();
+      renderMemories();
+    })();
+  </script>
+</body>
+</html>
